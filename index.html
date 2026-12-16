@@ -146,11 +146,8 @@ function layout(index=page){
  function journeyCell(x,y){
  box(x,y,dx-u,dy-u,'',0,'FFFFFF',true)
  if(!marker&&plot){
- const cols=Math.floor((dx+.001)/8.5),rows=Math.floor((dy+.001)/8.5)
- for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
- const left=x+(dx-cols*8.5)/2+i*8.5,upper=y+(dy-rows*8.5)/2+j*8.5
- if(dx>8.51||dy>8.51){box(left,upper,8,8,'',0,'FFFFFF',true);items.at(-1).guide=true}
- }
+ box(x+(dx-u-8)/2,y+(dy-u-8)/2,8,8,'',0,'FFFFFF',true)
+ items.at(-1).guide=true
  }
  if(marker){
  items.at(-1).round=plot
@@ -175,7 +172,7 @@ function preview(){
  const {items,w,h,plot,p,top}=layout(),sheet=$('sheet')
  sheet.replaceChildren();sheet.style.aspectRatio=w+'/'+h
  $('measure').textContent=w+' × '+h+' ס״מ';$('measure').dir='ltr'
- $('usage').textContent=pen?'כתיבה בעט':marker?'כתיבה ישירה בטוש':'פתקים בגודל 8×8 ס״מ  ·  רווח של 0.5 ס״מ'
+ $('usage').textContent=pen?'כתיבה בעט':marker?'כתיבה ישירה בטוש':'פתק אחד בגודל 8×8 ס״מ בכל תא'
  for(const b of items){
   const el=document.createElement('div');el.textContent=b.text
   Object.assign(el.style,{left:b.x/w*100+'%',top:b.y/h*100+'%',width:b.width/w*100+'%',height:b.height/h*100+'%',background:'#'+b.fill,fontSize:b.font/w*100+'cqw',fontWeight:b===items[0]?700:600,transform:b.diamond?"rotate(45deg) scale(.70710678)":"",borderRadius:b.circle?'50%':b.leaf?'3cqw 0 3cqw 0':b.round?'1.5cqw':'0',border:b.guide?'1px dashed #ddd':b.border?'1px solid #aaa':''});sheet.append(el)
