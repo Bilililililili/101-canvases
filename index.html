@@ -95,6 +95,10 @@ $('logo').onchange=async e=>{
 }
 $('clear').onclick=()=>{logo=null;$('logo').value='';render()}
 function render(){
+ const auto=!general&&!marker
+ $('size').hidden=auto
+ $('size').options[0].textContent=general?'פלוטר · 120 × 90 ס״מ':'פלוטר · 120 × 90 עם הרחבה אוטומטית'
+ if(!marker)$('scale').textContent=auto?'מידות אוטומטיות לפי מספר השלבים והשכבות. כל תא בגודל 8×8 ס״מ, עם חצי ס״מ בין התאים.':'פתקים 8×8 ס״מ ורווח 0.5 ס״מ. בחירת דף קטן תעביר לכתיבה בעט.'
  if(!general){preview();$('exportStatus').textContent=''}
  $('logoTools').hidden=!logo
  if(logo)$('brand').src=logo.data
@@ -135,20 +139,17 @@ function layout(index=page){
 
  const span=Math.ceil(steps.length/pages()),start=index*span,part=steps.slice(start,start+span)
  const n=part.length,m=layers.length,plot=!$('size').value.startsWith('A')
- const [w,h]=({A3:[42,29.7],A4:[29.7,21],A5:[21,14.8]})[$('size').value]||[Math.max(Number($('size').value),11+span*8.5),90]
+ const [w,h]=plot&&!marker?[11+span*8.5,14+m*8.5]:({A3:[42,29.7],A4:[29.7,21],A5:[21,14.8]})[$('size').value]||[Math.max(Number($('size').value),11+span*8.5),90]
  const u=plot?.5:w/60,p=plot?1.5:u*1.5,r=plot?8.5:w*.19,top=plot?13:h*.32
- const dx=(w-r-2*p+u)/n,dy=(h-top-p+u)/m,items=[]
+ const dx=(w-r-2*p+u)/(plot&&!marker?span:n),dy=(h-top-p+u)/m,items=[]
  const box=(x,y,width,height,text='',font=0,fill='FFFFFF',border=false)=>items.push({x,y,width,height,text,font,fill,border})
  box(p+w*.16,p,w*.84-2*p,top*.27,$('name').value.trim()||"שם המסע",Math.min(1.65,w*.027))
  const font=(s,width,height)=>Math.min(1.05,width*.18,height*.49,width*2.6/s.length)
- box(p,top*.4,n*dx-u,top*.25,'',0,'FFFFFF',true)
+ box(p,top*.4,w-r-2*p,top*.25,'',0,'FFFFFF',true)
  box(w-p-r+u,top*.4,r-u,top*.25,'לפני השירות · בזמן השירות · אחרי השירות',Math.min(.64,r*.065),'F2F2F2')
  function journeyCell(x,y){
  box(x,y,dx-u,dy-u,'',0,'FFFFFF',true)
- if(!marker&&plot){
- box(x+(dx-u-8)/2,y+(dy-u-8)/2,8,8,'',0,'FFFFFF',true)
- items.at(-1).guide=true
- }
+ if(!marker&&plot)items.at(-1).note=true
  if(marker){
  items.at(-1).round=plot
  const count=plot?Math.max(2,Math.floor(dy/(pen?1.5:2.5))):Math.max(1,Math.floor((dy-u)/1.25))
@@ -156,7 +157,7 @@ function layout(index=page){
  }
  }
  part.forEach((s,i)=>{
-  const x=p+(n-i-1)*dx,t=s.trim()||String(start+i+1)
+  const x=p+((plot&&!marker?span:n)-i-1)*dx,t=s.trim()||String(start+i+1)
   box(x,top*.71,dx-u,top*.23,t,font(t,dx-u,top*.23),'E8E8E8')
   layers.forEach((_,j)=>journeyCell(x,top+j*dy))
  })
@@ -216,6 +217,7 @@ function createPrompt(){
  lines.push('מבנה — '+name+'. '+desc,
  'תכנן בדיוק '+count()+' שדות עבודה עיקריים למילוי. '+(selected===2?'ספור גם את המעגל המרכזי.':selected===3?'כל שדה הוא עמודה בטבלה.':'ספור אזורי עבודה בלבד. כותרות ותתי־חלוקות פנימיות אינן שדות נוספים.')+' שמור על מספר זה גם אם נדרשת התאמה של הצורה.')
  }else{
+ if(!marker)lines.push('כל תא במפת המסע הוא ריבוע אחד של 8×8 ס״מ. השאר 0.5 ס״מ בין התאים בשני הכיוונים, ללא ריבוע פנימי.')
  lines.push('מפת מסע — '+($('name').value.trim()||'שם למילוי בסדנה'),'שלבים מימין לשמאל — '+steps.map((v,i)=>v.trim()||String(i+1)).join(' ← '),'שכבות מלמעלה למטה — '+layers.join(' / '),'מעל השלבים השאר פס ריק לסימון בטוש של לפני השירות, בזמן השירות ואחריו. שמור על הסדר. פצל לגיליונות לפי הצורך וחזור על שמות השכבות בכל גיליון.')
  }
  const context=brief.join(' ')
